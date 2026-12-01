@@ -3,6 +3,7 @@ import express from "express";
 
 import connectDB from "./config/connection.js";
 import { User, Bookmark } from "./models/index.js";
+import userRoutes from "./routes/userRoutes.js";
 
 // Initialize the Express application
 const app = express();
@@ -21,8 +22,15 @@ app.get("/", (req, res) => {
     });
 });
 
+// User authentication routes
+app.use("/api/users", userRoutes);
+
 // Connect to MongoDB before starting the server
 const startServer = async () => {
+    if (!process.env.JWT_SECRET) {
+        throw new Error("JWT_SECRET is required.");
+    }
+
     await connectDB();
 
     // Ensure database models and indexes are initialized
