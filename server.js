@@ -1,0 +1,44 @@
+import "dotenv/config";
+import express from "express";
+
+import connectDB from "./config/connection.js";
+import { User, Bookmark } from "./models/index.js";
+
+// Initialize the Express application
+const app = express();
+
+const PORT = process.env.PORT || 3020;
+
+// Apply Express middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Welcome route
+app.get("/", (req, res) => {
+    res.status(200).json({
+        message: "Welcome to Innovate Inc. Secure Web Portal!",
+        status: "Server is running"
+    });
+});
+
+// Connect to MongoDB before starting the server
+const startServer = async () => {
+    await connectDB();
+
+    // Ensure database models and indexes are initialized
+    await Promise.all([
+        User.init(),
+        Bookmark.init()
+    ]);
+
+    app.listen(PORT, () => {
+        console.log(
+            `Server running on port: http://localhost:${PORT}`
+        );
+    });
+};
+
+startServer().catch((error) => {
+    console.error("Server startup failed:", error.message);
+    process.exit(1);
+});
