@@ -1,8 +1,10 @@
 import "dotenv/config";
 import express from "express";
+import session from "express-session";
 
 import connectDB from "./config/connection.js";
 import { User, Bookmark } from "./models/index.js";
+import passport from "./config/passport.js";
 import userRoutes from "./routes/userRoutes.js";
 
 // Initialize the Express application
@@ -13,6 +15,24 @@ const PORT = process.env.PORT || 3020;
 // Apply Express middleware
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+// Temporary session for OAuth state validation
+app.use(
+    session({
+        secret: process.env.JWT_SECRET,
+        resave: false,
+        saveUninitialized: false,
+        cookie: {
+            httpOnly: true,
+            sameSite: "lax",
+            secure: false,
+            maxAge: 10 * 60 * 1000
+        }
+    })
+);
+
+// Initialize Passport
+app.use(passport.initialize());
 
 // Welcome route
 app.get("/", (req, res) => {
