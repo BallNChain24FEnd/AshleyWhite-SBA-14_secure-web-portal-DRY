@@ -6,6 +6,7 @@ import connectDB from "./config/connection.js";
 import { User, Bookmark } from "./models/index.js";
 import passport from "./config/passport.js";
 import userRoutes from "./routes/userRoutes.js";
+import bookmarkRoutes from "./routes/bookmarkRoutes.js";
 
 // Initialize the Express application
 const app = express();
@@ -44,6 +45,9 @@ app.get("/", (req, res) => {
 
 // User authentication routes
 app.use("/api/users", userRoutes);
+
+// Secure bookmark routes
+app.use("/api/bookmarks", bookmarkRoutes);
 
 // Connect to MongoDB before starting the server
 const startServer = async () => {
